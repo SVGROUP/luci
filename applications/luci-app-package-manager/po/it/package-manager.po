@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: LuCI\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2009-06-10 03:40+0200\n"
-"PO-Revision-Date: 2026-05-26 15:21+0000\n"
-"Last-Translator: Stefano Mora <iegghilba@gmail.com>\n"
+"PO-Revision-Date: 2026-07-23 06:18+0000\n"
+"Last-Translator: niky1987 <niky1987@libero.it>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/openwrt/"
 "luciapplicationspackage-manager/it/>\n"
 "Language: it\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.dev0\n"
+"X-Generator: Weblate 2026.8.dev0\n"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:900
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:965
@@ -92,7 +92,7 @@ msgstr "Dipendenze"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:792
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:999
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1303
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1304
 msgid "Description"
 msgstr "Descrizione"
 
@@ -146,7 +146,7 @@ msgstr "Filtro"
 
 #: applications/luci-app-package-manager/root/usr/share/rpcd/acl.d/luci-app-package-manager.json:3
 msgid "Grant access to package management"
-msgstr "Concedere l'accesso alla gestione dei pacchetti"
+msgstr "Concedi l'accesso alla gestione dei pacchetti"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1269
 msgid "Hide all translation packages"
@@ -206,8 +206,8 @@ msgstr "Installa pacchetto manualmente"
 msgid "Needs upgrade"
 msgstr "Richiede aggiornamento"
 
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1294
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1312
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1295
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1313
 msgid "Next page"
 msgstr "Pagina successiva"
 
@@ -235,7 +235,7 @@ msgstr "Non installato"
 msgid "OK"
 msgstr "OK"
 
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1300
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1301
 msgid "Package name"
 msgstr "Nome pacchetto"
 
@@ -243,8 +243,8 @@ msgstr "Nome pacchetto"
 msgid "Package name or URL…"
 msgstr "Nome pacchetto o URL…"
 
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1292
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1310
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1293
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1311
 msgid "Previous page"
 msgstr "Pagina precedente"
 
@@ -306,7 +306,7 @@ msgstr "Salvataggio dati di configurazione…"
 msgid "Size"
 msgstr "Dimensione"
 
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1302
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1303
 msgid "Size (%s)"
 msgstr "Dimensione (.ipk)"
 
@@ -383,7 +383,7 @@ msgstr "Carica pacchetto…"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:799
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1006
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1301
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1302
 msgid "Version"
 msgstr "Versione"
 

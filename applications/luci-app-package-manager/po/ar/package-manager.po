@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-05-18 21:24+0000\n"
-"Last-Translator: Nowar Hashem <nawar.oji@gmail.com>\n"
+"PO-Revision-Date: 2026-07-07 08:46+0000\n"
+"Last-Translator: gaohaod <gaohaod@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Arabic <https://hosted.weblate.org/projects/openwrt/"
 "luciapplicationspackage-manager/ar/>\n"
 "Language: ar\n"
@@ -9,7 +9,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"X-Generator: Weblate 2026.6.dev0\n"
+"X-Generator: Weblate 2026.7.1.dev0\n"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:900
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:965
@@ -70,7 +70,7 @@ msgstr ""
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1020
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1123
 msgid "Cancel"
-msgstr "الغاء"
+msgstr "إلغاء"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1217
 msgid "Clear"
@@ -86,7 +86,7 @@ msgstr "التبعيات"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:792
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:999
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1303
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1304
 msgid "Description"
 msgstr "الوصف"
 
@@ -198,8 +198,8 @@ msgstr "قم بتثبيت الحزمة يدويًا"
 msgid "Needs upgrade"
 msgstr "يحتاج إلى ترقية"
 
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1294
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1312
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1295
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1313
 msgid "Next page"
 msgstr "الصفحة التالية"
 
@@ -227,7 +227,7 @@ msgstr "غير مثبت"
 msgid "OK"
 msgstr "موافق"
 
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1300
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1301
 msgid "Package name"
 msgstr "اسم الحزمة"
 
@@ -235,8 +235,8 @@ msgstr "اسم الحزمة"
 msgid "Package name or URL…"
 msgstr "اسم الحزمة أو URL …"
 
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1292
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1310
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1293
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1311
 msgid "Previous page"
 msgstr "الصفحة السابقة"
 
@@ -284,7 +284,7 @@ msgstr "SHA-256"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:976
 msgid "Save"
-msgstr "إحفظ"
+msgstr "حفظ"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:966
 msgid "Saving configuration data…"
@@ -296,7 +296,7 @@ msgstr "جارٍ حفظ بيانات التكوين …"
 msgid "Size"
 msgstr "مقاس"
 
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1302
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1303
 msgid "Size (%s)"
 msgstr "الحجم (.ipk)"
 
@@ -370,7 +370,7 @@ msgstr "تحميل الحزمة …"
 
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:799
 #: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1006
-#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1301
+#: applications/luci-app-package-manager/htdocs/luci-static/resources/view/package-manager.js:1302
 msgid "Version"
 msgstr "الإصدار"
 
