@@ -1,0 +1,32 @@
+'use strict';
+
+import { popen } from 'fs';
+
+const GEN = '/usr/bin/svtool-tokenblock-gen';
+const INIT = '/etc/init.d/svtool-tokenblock';
+
+function run(cmd) {
+    let p = popen(cmd + ' 2>&1');
+    if (!p)
+        return { code: -1, stdout: '', stderr: 'popen failed' };
+    let out = p.read('all');
+    let code = p.close();
+    return { code: code, stdout: out, stderr: '' };
+}
+
+const methods = {
+    // run generator now (read UCI, decide, write, reload nginx)
+    apply: {
+        call: function() {
+            return run(GEN);
+        }
+    },
+    // restart init.d (reinstall cron + run gen)
+    restart: {
+        call: function() {
+            return run(INIT + ' restart');
+        }
+    }
+};
+
+return { 'luci.svtool_tokenblock': methods };

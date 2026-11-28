@@ -1,0 +1,37 @@
+config svtool_tokenblock 'global'
+	option enabled '1'
+	option token_pattern 'WM2012'
+	option default_action 'allow'
+
+# 工作日 18:30-20:30 拦截
+config rule
+	option name 'weekday-evening-deny'
+	option enabled '1'
+	list days 'Mon'
+	list days 'Tue'
+	list days 'Wed'
+	list days 'Thu'
+	list days 'Fri'
+	option start_time '18:30'
+	option end_time '20:30'
+	option action 'deny'
+
+# 周末 12:00-13:00 放行
+config rule
+	option name 'weekend-noon-allow'
+	option enabled '1'
+	list days 'Sat'
+	list days 'Sun'
+	option start_time '12:00'
+	option end_time '13:00'
+	option action 'allow'
+
+# 周末 17:30-19:00 放行
+config rule
+	option name 'weekend-evening-allow'
+	option enabled '1'
+	list days 'Sat'
+	list days 'Sun'
+	option start_time '17:30'
+	option end_time '19:00'
+	option action 'allow'

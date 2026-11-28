@@ -1,0 +1,40 @@
+#!/bin/sh /etc/rc.common
+# svtool-tokenblock — install cron entry for /usr/bin/svtool-tokenblock-gen
+# and run it once on start.
+
+START=99
+STOP=10
+
+CRON_FILE=/etc/crontabs/root
+CRON_MARK='# svtool-tokenblock'
+CRON_LINE="* * * * * /usr/bin/svtool-tokenblock-gen $CRON_MARK"
+
+start() {
+    # ensure script is executable
+    chmod +x /usr/bin/svtool-tokenblock-gen 2>/dev/null
+    # add cron idempotently
+    touch "$CRON_FILE"
+    if ! grep -qF "$CRON_MARK" "$CRON_FILE" 2>/dev/null; then
+        echo "$CRON_LINE" >> "$CRON_FILE"
+        /etc/init.d/cron restart 2>/dev/null
+    fi
+    # run once immediately
+    /usr/bin/svtool-tokenblock-gen || true
+}
+
+stop() {
+    if [ -f "$CRON_FILE" ]; then
+        sed -i "/$(echo "$CRON_MARK" | sed 's/[][\/.^$*]/\\&/g')/d" "$CRON_FILE"
+        /etc/init.d/cron restart 2>/dev/null
+    fi
+    # write an allow-all file so nginx stays happy if its conf includes _tokenblock.conf
+    mkdir -p /etc/nginx/conf.d
+    cat > /etc/nginx/conf.d/_tokenblock.conf <<'EOF'
+map $host $svtool_deny { default 0; }
+EOF
+    nginx -s reload 2>/dev/null || true
+}
+
+reload() {
+    /usr/bin/svtool-tokenblock-gen
+}

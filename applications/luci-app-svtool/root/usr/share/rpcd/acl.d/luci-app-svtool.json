@@ -1,0 +1,29 @@
+{
+	"luci-app-svtool": {
+		"description": "Grant UCI and rpc access to LuCI app svtool",
+		"read": {
+			"ubus": {
+				"luci.svtool_tokenblock": [ "apply", "restart" ]
+			},
+			"uci": [ "aliddns", "svtool_tokenblock" ],
+			"file": {
+				"/etc/init.d/aliddns": [ "exec" ],
+				"/etc/init.d/svtool-tokenblock": [ "exec" ],
+				"/usr/ddns/run.sh": [ "exec", "read" ],
+				"/usr/bin/svtool-tokenblock-gen": [ "exec", "read" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"luci.svtool_tokenblock": [ "apply", "restart" ]
+			},
+			"uci": [ "aliddns", "svtool_tokenblock" ],
+			"file": {
+				"/etc/init.d/aliddns": [ "exec" ],
+				"/etc/init.d/svtool-tokenblock": [ "exec" ],
+				"/usr/ddns/run.sh": [ "exec" ],
+				"/usr/bin/svtool-tokenblock-gen": [ "exec" ]
+			}
+		}
+	}
+}
