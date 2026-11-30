@@ -176,8 +176,8 @@ msgstr "Nginx 集成"
 msgid "Add the following to your nginx.conf (inside the http{} block) and the appropriate location{} block:"
 msgstr "把下面片段加到你的 nginx.conf（http{} 块）和对应的 location{} 块中："
 
-msgid "Cron evaluates the schedule once per minute. The file and Nginx are updated only when the effective rule changes."
-msgstr "cron 每分钟计算一次时间规则，仅在生效规则变化时更新配置文件并重载 Nginx。"
+msgid "Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task."
+msgstr "Nginx 会在每次请求时根据生成的时间 map 进行判断。配置仅在应用设置时以及每天 00:05 更新星期规则时重新生成，没有每分钟执行的任务。"
 
 msgid "Edit rule: "
 msgstr "编辑规则："

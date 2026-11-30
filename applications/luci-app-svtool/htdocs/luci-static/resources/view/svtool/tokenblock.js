@@ -206,7 +206,7 @@ return view.extend({
                     '# inside location {} you want to protect:\n',
                     'if ($svtool_final_404) { return 404; }\n'
                 ]),
-                E('p', {}, _('Cron evaluates the schedule once per minute. The file and Nginx are updated only when the effective rule changes.'))
+                E('p', {}, _('Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task.'))
             ]);
         };
 
