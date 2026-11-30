@@ -29,7 +29,7 @@ return view.extend({
     load: function() {
         return Promise.all([
             uci.load('svtool_tokenblock'),
-            fs.stat('/etc/nginx/conf.d/_tokenblock.conf')
+            L.resolveDefault(fs.stat('/etc/nginx/conf.d/_tokenblock.conf'), null)
         ]);
     },
 

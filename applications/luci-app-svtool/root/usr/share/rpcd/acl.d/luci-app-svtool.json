@@ -10,7 +10,8 @@
 				"/etc/init.d/aliddns": [ "exec" ],
 				"/etc/init.d/svtool-tokenblock": [ "exec" ],
 				"/usr/ddns/run.sh": [ "exec", "read" ],
-				"/usr/bin/svtool-tokenblock-gen": [ "exec", "read" ]
+				"/usr/bin/svtool-tokenblock-gen": [ "exec", "read" ],
+				"/etc/nginx/conf.d/_tokenblock.conf": [ "stat" ]
 			}
 		},
 		"write": {
