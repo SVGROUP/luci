@@ -176,8 +176,8 @@ msgstr "Nginx 集成"
 msgid "Add the following to your nginx.conf (inside the http{} block) and the appropriate location{} block:"
 msgstr "把下面片段加到你的 nginx.conf（http{} 块）和对应的 location{} 块中："
 
-msgid "The generator writes <code>/etc/nginx/conf.d/_tokenblock.conf</code> every minute via cron, so the rule engine follows the UCI config automatically. Click \"Apply now\" after editing rules to avoid waiting for the next cron tick."
-msgstr "生成器通过 cron 每分钟写入 /etc/nginx/conf.d/_tokenblock.conf，规则自动跟随 UCI 配置生效。编辑规则后点击「立即应用」可免去等待下一次 cron。"
+msgid "Cron evaluates the schedule once per minute. The file and Nginx are updated only when the effective rule changes."
+msgstr "cron 每分钟计算一次时间规则，仅在生效规则变化时更新配置文件并重载 Nginx。"
 
 msgid "Edit rule: "
 msgstr "编辑规则："

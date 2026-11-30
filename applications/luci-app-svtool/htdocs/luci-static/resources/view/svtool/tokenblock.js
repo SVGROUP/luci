@@ -206,8 +206,7 @@ return view.extend({
                     '# inside location {} you want to protect:\n',
                     'if ($svtool_final_404) { return 404; }\n'
                 ]),
-                E('p', {}, _('The generator writes <code>/etc/nginx/conf.d/_tokenblock.conf</code> every minute via cron, ' +
-                    'so the rule engine follows the UCI config automatically. Click "Apply now" after editing rules to avoid waiting for the next cron tick.'))
+                E('p', {}, _('Cron evaluates the schedule once per minute. The file and Nginx are updated only when the effective rule changes.'))
             ]);
         };
 
