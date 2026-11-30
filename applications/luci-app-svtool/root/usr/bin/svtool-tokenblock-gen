@@ -42,11 +42,19 @@ ENABLED=$(uci -q get $UCI_CONFIG.global.enabled || echo 1)
 TOKEN_PATTERN=$(uci -q get $UCI_CONFIG.global.token_pattern || echo 'WM2012')
 DEFAULT_ACTION=$(uci -q get $UCI_CONFIG.global.default_action || echo 'allow')
 
+# Convert HH:MM to minutes with decimal arithmetic (BusyBox ash does not support 10#).
+time_to_minutes() {
+    local hour=${1%%:*}
+    local minute=${1##*:}
+    hour=${hour#0}
+    minute=${minute#0}
+    printf '%d\n' $(( ${hour:-0} * 60 + ${minute:-0} ))
+}
+
 # current time info (POSIX)
 NOW_DOW=$(date +%a)         # Mon Tue Wed Thu Fri Sat Sun
 NOW_HM=$(date +%H:%M)       # HH:MM, 24h
-# convert HH:MM to minutes since midnight; 10# prefix forces decimal (avoids octal on '09' etc)
-now_min=$(( 10#${NOW_HM%:*} * 60 + 10#${NOW_HM#*:} ))
+now_min=$(time_to_minutes "$NOW_HM")
 
 # result default
 result_action="$DEFAULT_ACTION"
@@ -69,8 +77,8 @@ for sid in $(uci -q show $UCI_CONFIG | sed -n 's/^svtool_tokenblock\.\([^.=]*\)=
     et=$(uci -q get $UCI_CONFIG.$sid.end_time   || echo "")
     [ -n "$st" ] && [ -n "$et" ] || continue
 
-    st_min=$(( 10#${st%:*} * 60 + 10#${st#*:} ))
-    et_min=$(( 10#${et%:*} * 60 + 10#${et#*:} ))
+    st_min=$(time_to_minutes "$st")
+    et_min=$(time_to_minutes "$et")
 
     # start inclusive, end exclusive; allow overnight wrap (e.g. 22:00-06:00)
     if [ "$st_min" -le "$et_min" ]; then
