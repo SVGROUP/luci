@@ -95,8 +95,8 @@ msgstr "Token 匹配模式"
 msgid "Case-insensitive substring matched against the <code>accessToken</code> query parameter. Example: <code>WM2012</code> will match any request containing that substring."
 msgstr "对 accessToken 查询参数做大小写不敏感的子串匹配。例如：WM2012 会命中所有包含该子串的请求。"
 
-msgid "Case-insensitive substring matched against the <code>accessToken</code> query parameter. Regular-expression characters are treated literally. Example: <code>WM2012</code> will match any request containing that substring. The generator also emits <code>$svtool_final_404</code>; host configuration only needs a return-404 check."
-msgstr "对 accessToken 查询参数做大小写不敏感的子串匹配，正则特殊字符按字面处理。例如：WM2012 会命中所有包含该子串的请求。生成器同时输出 $svtool_final_404，主配置只需添加返回 404 的判断。"
+msgid "Case-insensitive substring matched against the <code>accessToken</code> query parameter. Regular-expression characters are treated literally. Example: <code>WM2012</code> will match any request containing that substring. The generator also emits the generic <code>$svtool_block</code> flag; each host decides whether to return 404, 403 or another response."
+msgstr "对 accessToken 查询参数做大小写不敏感的子串匹配，正则特殊字符按字面处理。例如：WM2012 会命中所有包含该子串的请求。生成器同时输出通用的 $svtool_block 标志，由各主机自行决定返回 404、403 或其他响应。"
 
 msgid "Default action"
 msgstr "默认行为"
@@ -184,8 +184,8 @@ msgstr "确保生成文件已在 http{} 内加载，然后在每个受保护的 
 msgid "Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task."
 msgstr "Nginx 会在每次请求时根据生成的时间 map 进行判断。配置仅在应用设置时以及每天 00:05 更新星期规则时重新生成，没有每分钟执行的任务。"
 
-msgid "Token matching, time maps and the final 404 flag are all generated from LuCI. Do not duplicate their map blocks in nginx.conf. Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task."
-msgstr "Token 匹配、时间映射和最终 404 标志均由 LuCI 统一生成，请勿在 nginx.conf 中重复定义这些 map。Nginx 每次请求时计算时间映射；配置仅在应用时及每天 00:05 更新星期规则时重新生成，没有每分钟任务。"
+msgid "Token matching, time maps and the final block flag are all generated from LuCI. Do not duplicate their map blocks in nginx.conf. Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task."
+msgstr "Token 匹配、时间映射和最终拦截标志均由 LuCI 统一生成，请勿在 nginx.conf 中重复定义这些 map。Nginx 每次请求时计算时间映射；配置仅在应用时及每天 00:05 更新星期规则时重新生成，没有每分钟任务。"
 
 msgid "Edit rule: "
 msgstr "编辑规则："

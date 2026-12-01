@@ -87,7 +87,7 @@ return view.extend({
         o = s.option(form.Value, 'token_pattern', _('Token pattern'),
             _('Case-insensitive substring matched against the <code>accessToken</code> query parameter. ' +
               'Regular-expression characters are treated literally. Example: <code>WM2012</code> will match any request containing that substring. ' +
-              'The generator also emits <code>$svtool_final_404</code>; host configuration only needs a return-404 check.'));
+              'The generator also emits the generic <code>$svtool_block</code> flag; each host decides whether to return 404, 403 or another response.'));
         o.default = 'WM2012';
         o.rmempty = false;
 
@@ -197,9 +197,9 @@ return view.extend({
                     'include /etc/nginx/conf.d/_tokenblock.conf;\n',
                     '\n',
                     '# inside each protected location {}, before any rewrite:\n',
-                    'if ($svtool_final_404) { return 404; }\n'
+                    'if ($svtool_block) { return 404; }  # Or return 403/410, as required by this host.\n'
                 ]),
-                E('p', {}, _('Token matching, time maps and the final 404 flag are all generated from LuCI. Do not duplicate their map blocks in nginx.conf. Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task.'))
+                E('p', {}, _('Token matching, time maps and the final block flag are all generated from LuCI. Do not duplicate their map blocks in nginx.conf. Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task.'))
             ]);
         };
 
