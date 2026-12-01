@@ -7,6 +7,7 @@
 'require fs';
 
 var generatedPath = '/etc/nginx/conf.d/_tokenblock.conf';
+var uciPath = '/etc/config/svtool_tokenblock';
 
 var callApply = rpc.declare({
     object: 'luci.svtool_tokenblock',
@@ -55,9 +56,13 @@ function renderGeneratedStatus(stat, content) {
 function refreshGeneratedStatus() {
     return Promise.all([
         L.resolveDefault(fs.stat(generatedPath), null),
-        L.resolveDefault(fs.read(generatedPath), '')
+        L.resolveDefault(fs.read(generatedPath), ''),
+        L.resolveDefault(fs.read(uciPath), '')
     ]).then(function(result) {
         renderGeneratedStatus(result[0], result[1]);
+        var snapshot = document.getElementById('svtool-tb-uci-preview');
+        if (snapshot)
+            snapshot.value = result[2] || _('Unable to read the saved UCI configuration.');
     });
 }
 
@@ -241,6 +246,15 @@ return view.extend({
                         'rows': 14,
                         'style': 'width:100%;font-family:monospace;white-space:pre;'
                     }, confContent)
+                ]),
+                E('details', {}, [
+                    E('summary', {}, _('View saved UCI configuration (read-only)')),
+                    E('textarea', {
+                        'id': 'svtool-tb-uci-preview',
+                        'readonly': 'readonly',
+                        'rows': 12,
+                        'style': 'width:100%;font-family:monospace;white-space:pre;'
+                    })
                 ]),
                 E('p', { 'class': 'notice' },
                     _('The file time does not change when Apply now produces exactly the same content; the output explicitly reports this case below.')),

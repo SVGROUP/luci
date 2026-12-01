@@ -237,3 +237,9 @@ msgstr "查看生成文件（只读）"
 
 msgid "The file time does not change when Apply now produces exactly the same content; the output explicitly reports this case below."
 msgstr "如果立即应用生成的内容完全相同，文件时间不会改变；下方输出会明确显示这一结果。"
+
+msgid "View saved UCI configuration (read-only)"
+msgstr "查看已保存的 UCI 配置（只读）"
+
+msgid "Unable to read the saved UCI configuration."
+msgstr "无法读取已保存的 UCI 配置。"

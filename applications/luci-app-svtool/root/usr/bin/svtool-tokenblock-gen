@@ -161,11 +161,22 @@ printf '# Active weekday: %s. Nginx evaluates the time maps on every request.\n'
 RULE_KEYS=''
 RULE_INDEX=0
 for sid in $(uci -q show $UCI_CONFIG | sed -n 's/^svtool_tokenblock\.\([^.=]*\)=rule$/\1/p'); do
-    [ "$(uci -q get $UCI_CONFIG.$sid.enabled || echo 1)" = "1" ] || continue
+    [ "$(uci -q get $UCI_CONFIG.$sid.enabled || echo 1)" = "1" ] || {
+        printf '[svtool-tokenblock] rule %s: disabled; excluded from generated maps\n' "$sid"
+        continue
+    }
     days=$(uci -q show $UCI_CONFIG.$sid.days 2>/dev/null | sed "s/^[^=]*=//; s/'/ /g")
     st=$(uci -q get $UCI_CONFIG.$sid.start_time || echo '')
     et=$(uci -q get $UCI_CONFIG.$sid.end_time || echo '')
     action=$(uci -q get $UCI_CONFIG.$sid.action || echo deny)
+    case " $days " in
+        *" $NOW_DOW "*)
+            printf '[svtool-tokenblock] rule %s: active today (%s), %s-%s, action=%s\n' "$sid" "$NOW_DOW" "$st" "$et" "$action"
+            ;;
+        *)
+            printf '[svtool-tokenblock] rule %s: not active today (%s); days:%s; saved window %s-%s omitted from today maps\n' "$sid" "$NOW_DOW" "$days" "$st" "$et"
+            ;;
+    esac
     [ "$action" = "deny" ] && flag=1 || flag=0
     if ! emit_rule_time_map "$RULE_INDEX" "$flag" "$days" "$st" "$et"; then
         echo "[svtool-tokenblock] ERROR: invalid rule $sid (time)" >&2
@@ -193,6 +204,7 @@ emit_enabled
 
 if [ -f "$OUT_FILE" ] && cmp -s "$OUT_TMP" "$OUT_FILE"; then
     printf '[svtool-tokenblock] unchanged: generated Nginx content is identical; existing file and active configuration kept; no Nginx reload needed\n'
+    printf '[svtool-tokenblock] This is normal for a repeated Apply, or when only future-weekday rule times changed. Compare the saved UCI snapshot with the generated preview.\n'
     exit 0
 fi
 
