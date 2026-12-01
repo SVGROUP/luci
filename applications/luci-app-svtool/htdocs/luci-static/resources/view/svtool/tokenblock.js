@@ -86,7 +86,8 @@ return view.extend({
 
         o = s.option(form.Value, 'token_pattern', _('Token pattern'),
             _('Case-insensitive substring matched against the <code>accessToken</code> query parameter. ' +
-              'Example: <code>WM2012</code> will match any request containing that substring.'));
+              'Regular-expression characters are treated literally. Example: <code>WM2012</code> will match any request containing that substring. ' +
+              'The generator also emits <code>$svtool_final_404</code>; host configuration only needs a return-404 check.'));
         o.default = 'WM2012';
         o.rmempty = false;
 
@@ -190,23 +191,15 @@ return view.extend({
         helpSection.render = function() {
             return E('div', { 'class': 'cbi-section' }, [
                 E('h3', {}, _('Nginx integration')),
-                E('p', {}, _('Add the following to your nginx.conf (inside the http{} block) and the appropriate location{} block:')),
+                E('p', {}, _('Ensure the generated file is loaded inside http{}, then add the following to each protected location{} block before any rewrite:')),
                 E('pre', { 'style': 'background:#f5f5f5;padding:8px;overflow:auto;' }, [
-                    '# inside http {}:\n',
-                    'map $arg_accessToken $svtool_bad_token {\n',
-                    '    default 0;\n',
-                    '    "~*WM2012" 1;   # match your token_pattern (case-insensitive)\n',
-                    '}\n',
-                    'include /etc/nginx/conf.d/_tokenblock.conf;  # provides $svtool_deny\n',
-                    'map "$svtool_bad_token$svtool_deny" $svtool_final_404 {\n',
-                    '    default 0;\n',
-                    '    "11" 1;\n',
-                    '}\n',
+                    '# inside http {}, only when conf.d/*.conf is not already included:\n',
+                    'include /etc/nginx/conf.d/_tokenblock.conf;\n',
                     '\n',
-                    '# inside location {} you want to protect:\n',
+                    '# inside each protected location {}, before any rewrite:\n',
                     'if ($svtool_final_404) { return 404; }\n'
                 ]),
-                E('p', {}, _('Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task.'))
+                E('p', {}, _('Token matching, time maps and the final 404 flag are all generated from LuCI. Do not duplicate their map blocks in nginx.conf. Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task.'))
             ]);
         };
 
