@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 LUCI_TITLE:=all SV-wrt need software
 LUCI_DEPENDS:= \
 	+luci-app-wol +luci-app-svtool +luci \
-	+nginx-full +nginx-mod-stream \
+	+nginx-full +PACKAGE_nginx-full:nginx-mod-stream \
 	+openssh-client +openssh-server +openssh-sftp-server +openssh-sftp-client \
 	+luci-i18n-base-zh-cn \
 	+luci-i18n-firewall-zh-cn \
