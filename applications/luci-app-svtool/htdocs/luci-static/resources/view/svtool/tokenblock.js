@@ -6,6 +6,8 @@
 'require rpc';
 'require fs';
 
+var generatedPath = '/etc/nginx/conf.d/_tokenblock.conf';
+
 var callApply = rpc.declare({
     object: 'luci.svtool_tokenblock',
     method: 'apply',
@@ -25,25 +27,82 @@ function appendOutput(text) {
     outputText.scrollTop = outputText.scrollHeight;
 }
 
+function setSaveStatus(text, isError) {
+    var status = document.getElementById('svtool-tb-save-status');
+    if (!status) return;
+    status.textContent = text;
+    status.className = isError ? 'error' : 'notice';
+}
+
+function renderGeneratedStatus(stat, content) {
+    var status = document.getElementById('svtool-tb-generated-status');
+    var preview = document.getElementById('svtool-tb-generated-preview');
+    if (!status || !preview) return;
+
+    if (stat) {
+        status.textContent = '%s — %s bytes, %s'.format(
+            generatedPath, String(stat.size),
+            new Date(stat.mtime * 1000).toLocaleString());
+        status.className = '';
+        preview.value = content;
+    } else {
+        status.textContent = _('Generated file not found. Click "Apply now" to generate it for the first time.');
+        status.className = 'error';
+        preview.value = '';
+    }
+}
+
+function refreshGeneratedStatus() {
+    return Promise.all([
+        L.resolveDefault(fs.stat(generatedPath), null),
+        L.resolveDefault(fs.read(generatedPath), '')
+    ]).then(function(result) {
+        renderGeneratedStatus(result[0], result[1]);
+    });
+}
+
 return view.extend({
     load: function() {
         return Promise.all([
             uci.load('svtool_tokenblock'),
-            L.resolveDefault(fs.stat('/etc/nginx/conf.d/_tokenblock.conf'), null)
+            L.resolveDefault(fs.stat(generatedPath), null),
+            L.resolveDefault(fs.read(generatedPath), '')
         ]);
     },
 
+    handleSave: function(ev) {
+        return this.super('handleSave', [ev]).then(function() {
+            var message = _('Configuration saved to /etc/config/svtool_tokenblock. Click "Apply now" to generate and reload Nginx.');
+            setSaveStatus(message, false);
+            ui.addNotification(null, E('p', {}, message), 'info');
+        }, function(err) {
+            var message = _('Save failed: %s').format(err.message || err);
+            setSaveStatus(message, true);
+            ui.addNotification(null, E('p', {}, message), 'error');
+            return Promise.reject(err);
+        });
+    },
+
     handleApply: function(ev) {
+        appendOutput('[%s] %s'.format(new Date().toLocaleString(), _('Apply now clicked')));
         ui.showModal(_('Applying'), [
             E('p', { 'class': 'spinning' }, _('Running svtool-tokenblock-gen and reloading nginx...'))
         ]);
         return callApply().then(function(res) {
             ui.hideModal();
-            var msg = _('Exit code: %d\n%s').format(res.code || 0, res.stdout || '');
+            var code = Number(res.code) || 0;
+            var msg = _('Exit code: %d\n%s').format(code, res.stdout || '');
             appendOutput(msg);
+            if (code === 0) {
+                return refreshGeneratedStatus().then(function() {
+                    var message = _('Apply completed successfully. The generated file time and read-only preview below have been refreshed. If the generated result is unchanged, the generator skips the file rewrite and Nginx reload.');
+                    appendOutput(message);
+                    ui.addNotification(null, E('p', {}, message), 'info');
+                });
+            }
             ui.addNotification(null,
-                E('p', _('Generator exited with code %d. See output panel for details.').format(res.code || 0)),
-                (res.code === 0) ? 'info' : 'error');
+                E('p', _('Generator exited with code %d. See output panel for details.').format(code)),
+                'error');
         }).catch(function(err) {
             ui.hideModal();
             ui.addNotification(null, E('p', _('RPC error: %s').format(err.message || err)), 'error');
@@ -56,11 +115,14 @@ return view.extend({
         ]);
         return callRestart().then(function(res) {
             ui.hideModal();
-            var msg = _('Exit code: %d\n%s').format(res.code || 0, res.stdout || '');
+            var code = Number(res.code) || 0;
+            var msg = _('Exit code: %d\n%s').format(code, res.stdout || '');
             appendOutput(msg);
-            ui.addNotification(null,
-                E('p', _('Service restarted (exit %d).').format(res.code || 0)),
-                (res.code === 0) ? 'info' : 'error');
+            return refreshGeneratedStatus().then(function() {
+                ui.addNotification(null,
+                    E('p', _('Service restarted (exit %d).').format(code)),
+                    (code === 0) ? 'info' : 'error');
+            });
         }).catch(function(err) {
             ui.hideModal();
             ui.addNotification(null, E('p', _('RPC error: %s').format(err.message || err)), 'error');
@@ -69,6 +131,7 @@ return view.extend({
 
     render: function(data) {
         var confStat = data[1];
+        var confContent = data[2] || '';
 
         var m = new form.Map('svtool_tokenblock',
             _('Nginx Token Block'),
@@ -150,20 +213,10 @@ return view.extend({
         var statusSection = m.section(form.TypedSection, '_status', _('Runtime'));
         statusSection.anonymous = true;
         statusSection.render = function() {
-            var confPath = '/etc/nginx/conf.d/_tokenblock.conf';
-            var statusHtml = confStat
-                ? E('p', {}, [
-                    _('Generated file present: '),
-                    E('code', {}, confPath),
-                    ' (', String(confStat.size), ' bytes, ',
-                    new Date(confStat.mtime * 1000).toLocaleString(), ')'
-                ])
-                : E('p', { 'class': 'error' },
-                    _('Generated file not found. Click "Apply now" to generate it for the first time.'));
-
             return E('div', { 'class': 'cbi-section' }, [
                 E('h3', {}, _('Runtime')),
-                statusHtml,
+                E('p', { 'id': 'svtool-tb-save-status', 'class': 'notice' },
+                    _('After saving, click "Apply now" below. Saving writes UCI settings; Apply now generates the Nginx file and reloads Nginx when needed.')),
                 E('p', {}, [
                     E('button', {
                         'class': 'cbi-button cbi-button-apply',
@@ -175,6 +228,22 @@ return view.extend({
                         'click': ui.createHandlerFn(this, 'handleRestart')
                     }, _('Restart service'))
                 ]),
+                E('h4', {}, _('Generated Nginx configuration')),
+                E('p', { 'id': 'svtool-tb-generated-status', 'class': confStat ? '' : 'error' }, confStat
+                    ? '%s — %s bytes, %s'.format(generatedPath, String(confStat.size),
+                        new Date(confStat.mtime * 1000).toLocaleString())
+                    : _('Generated file not found. Click "Apply now" to generate it for the first time.')),
+                E('details', {}, [
+                    E('summary', {}, _('View generated file (read-only)')),
+                    E('textarea', {
+                        'id': 'svtool-tb-generated-preview',
+                        'readonly': 'readonly',
+                        'rows': 14,
+                        'style': 'width:100%;font-family:monospace;white-space:pre;'
+                    }, confContent)
+                ]),
+                E('p', { 'class': 'notice' },
+                    _('The file time does not change when Apply now produces exactly the same content; the output explicitly reports this case below.')),
                 E('label', { 'for': 'svtool-tb-output' }, _('Last output:')),
                 E('textarea', {
                     'id': 'svtool-tb-output',

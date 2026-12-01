@@ -44,7 +44,12 @@ if [ "$ENABLED" != "1" ]; then
         mv "$OUT_TMP" "$OUT_FILE"
         if command -v nginx >/dev/null 2>&1; then
             nginx -t && nginx -s reload
+            printf '[svtool-tokenblock] disabled: generated allow-all configuration and reloaded Nginx\n'
+        else
+            printf '[svtool-tokenblock] disabled: generated allow-all configuration; Nginx is not installed, so reload was skipped\n'
         fi
+    else
+        printf '[svtool-tokenblock] unchanged: disabled allow-all configuration already active; no Nginx reload needed\n'
     fi
     exit 0
 fi
@@ -187,6 +192,7 @@ fi
 emit_enabled
 
 if [ -f "$OUT_FILE" ] && cmp -s "$OUT_TMP" "$OUT_FILE"; then
+    printf '[svtool-tokenblock] unchanged: generated Nginx content is identical; existing file and active configuration kept; no Nginx reload needed\n'
     exit 0
 fi
 
@@ -205,5 +211,8 @@ if command -v nginx >/dev/null 2>&1; then
         echo '[svtool-tokenblock] ERROR: nginx reload failed; previous config preserved' >&2
         exit 1
     fi
+    printf '[svtool-tokenblock] output: %s; Nginx configuration validated and reloaded\n' "$OUT_FILE"
+else
+    printf '[svtool-tokenblock] output: %s; Nginx is not installed, so validation and reload were skipped\n' "$OUT_FILE"
 fi
 printf '[svtool-tokenblock] generated native time maps for %s (default=%s)\n' "$NOW_DOW" "$DEFAULT_ACTION"

@@ -213,3 +213,27 @@ msgstr "服务已重启（退出码 %d）。"
 
 msgid "RPC error: %s"
 msgstr "RPC 错误：%s"
+
+msgid "Configuration saved to /etc/config/svtool_tokenblock. Click \"Apply now\" to generate and reload Nginx."
+msgstr "配置已保存到 /etc/config/svtool_tokenblock。请点击「立即应用」生成 Nginx 配置并重新加载。"
+
+msgid "Save failed: %s"
+msgstr "保存失败：%s"
+
+msgid "After saving, click \"Apply now\" below. Saving writes UCI settings; Apply now generates the Nginx file and reloads Nginx when needed."
+msgstr "修改后先点击「保存」，再点击下面的「立即应用」。保存只写入 UCI 配置；立即应用才会生成 Nginx 文件，并在内容变化时重新加载 Nginx。"
+
+msgid "Apply now clicked"
+msgstr "已点击立即应用"
+
+msgid "Apply completed successfully. The generated file time and read-only preview below have been refreshed. If the generated result is unchanged, the generator skips the file rewrite and Nginx reload."
+msgstr "应用成功。下方已刷新生成文件的时间和只读预览。如果生成内容没有变化，则不会重写文件或重新加载 Nginx。"
+
+msgid "Generated Nginx configuration"
+msgstr "已生成的 Nginx 配置"
+
+msgid "View generated file (read-only)"
+msgstr "查看生成文件（只读）"
+
+msgid "The file time does not change when Apply now produces exactly the same content; the output explicitly reports this case below."
+msgstr "如果立即应用生成的内容完全相同，文件时间不会改变；下方输出会明确显示这一结果。"
