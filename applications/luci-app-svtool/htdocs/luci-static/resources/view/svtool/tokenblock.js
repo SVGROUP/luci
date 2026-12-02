@@ -73,6 +73,36 @@ function setSaveStatus(text, isError) {
     status.className = isError ? 'error' : 'notice';
 }
 
+/*
+ * A GridSection filter selects which sections to display; it does not clone
+ * their UCI data. Older versions showed the same multi-day rule in several
+ * tables, so editing Monday also changed Tuesday through Friday. Normalize
+ * those legacy groups once, before creating any table/modal views. Clones are
+ * kept in the pending UCI state until the user explicitly clicks Save.
+ */
+function splitSharedWeekdayRules() {
+    uci.sections('svtool_tokenblock', 'rule').forEach(function(rule) {
+        var days = L.toArray(rule.days).filter(function(day, index, list) {
+            return weekdays.indexOf(day) !== -1 && list.indexOf(day) === index;
+        });
+        var section_id = rule['.name'];
+        if (days.length <= 1)
+            return;
+
+        var clones = days.slice(1).map(function() {
+            return uci.clone('svtool_tokenblock', 'rule', section_id);
+        });
+        uci.set('svtool_tokenblock', section_id, 'days', [ days[0] ]);
+        var previous_id = section_id;
+        days.slice(1).forEach(function(day, index) {
+            uci.set('svtool_tokenblock', clones[index], 'days', [ day ]);
+            /* Preserve the old rule group's order within each day's table. */
+            uci.move('svtool_tokenblock', clones[index], previous_id, true);
+            previous_id = clones[index];
+        });
+    });
+}
+
 function renderGeneratedStatus(stat, content) {
     var status = document.getElementById('svtool-tb-generated-status');
     var preview = document.getElementById('svtool-tb-generated-preview');
@@ -197,7 +227,13 @@ return view.extend({
         o.default = 'WM2012';
         o.rmempty = false;
 
-        /* Each section is a view over the same ordered UCI rule type. */
+        /* Map.save() also calls this hook when it reloads saved settings. */
+        var loadMap = m.load.bind(m);
+        m.load = function() {
+            return loadMap().then(splitSharedWeekdayRules);
+        };
+
+        /* Each section displays independent, single-day UCI sections. */
         weekdays.forEach(function(day) {
             s = m.section(form.GridSection, 'rule', weekdayNames[day],
                 _('Rules for %s. Add multiple intervals below; they are evaluated from top to bottom.').format(weekdayNames[day]));
@@ -206,7 +242,8 @@ return view.extend({
             s.sortable = true;
             s.nodescriptions = true;
             s.filter = function(section_id) {
-                return L.toArray(uci.get('svtool_tokenblock', section_id, 'days')).indexOf(day) !== -1;
+                var days = L.toArray(uci.get('svtool_tokenblock', section_id, 'days'));
+                return days.length === 1 && days[0] === day;
             };
             s.handleAdd = function(ev, name) {
                 if (this.cfgsections().length >= maxRulesPerDay) {

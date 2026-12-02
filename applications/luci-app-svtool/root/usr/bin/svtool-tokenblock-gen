@@ -6,15 +6,15 @@
 
 set -u
 UCI_CONFIG=svtool_tokenblock
-OUT_DIR=/etc/nginx/conf.d
+OUT_DIR=${SVTOOL_OUT_DIR:-/etc/nginx/conf.d}
 OUT_FILE="$OUT_DIR/_tokenblock.conf"
 DAY_FILE="$OUT_DIR/_tokenblock-day.conf"
-LOCK_FILE=/var/lock/svtool-tokenblock.lock
+LOCK_FILE=${SVTOOL_LOCK_FILE:-/var/lock/svtool-tokenblock.lock}
 DAYS='Mon Tue Wed Thu Fri Sat Sun'
 MAX_RULES_PER_DAY=32
 MAX_TOTAL_RULES=224
 
-mkdir -p "$OUT_DIR"
+mkdir -p "$OUT_DIR" "$(dirname "$LOCK_FILE")"
 exec 9>"$LOCK_FILE"
 flock -x 9 2>/dev/null || {
     while ! mkdir "$LOCK_FILE.d" 2>/dev/null; do sleep 1; done
@@ -233,7 +233,7 @@ publish_outputs() {
     fi
 
     if command -v nginx >/dev/null 2>&1; then
-        if ! nginx -t; then
+        if ! ${SVTOOL_NGINX:-nginx} -t; then
             if [ "$main_changed" = "1" ]; then
                 if [ "$had_main" = "1" ]; then mv "$OUT_BACKUP" "$OUT_FILE"; else rm -f "$OUT_FILE"; fi
             fi
@@ -243,7 +243,7 @@ publish_outputs() {
             say '[svtool-tokenblock] ERROR: nginx -t failed; previous config preserved' '[svtool-tokenblock] 错误：Nginx 配置检查失败，已恢复原配置。' >&2
             return 1
         fi
-        if ! nginx -s reload; then
+        if ! ${SVTOOL_NGINX:-nginx} -s reload; then
             if [ "$main_changed" = "1" ]; then
                 if [ "$had_main" = "1" ]; then mv "$OUT_BACKUP" "$OUT_FILE"; else rm -f "$OUT_FILE"; fi
             fi
