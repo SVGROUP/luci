@@ -12,14 +12,35 @@ var uciPath = '/etc/config/svtool_tokenblock';
 var callApply = rpc.declare({
     object: 'luci.svtool_tokenblock',
     method: 'apply',
+    params: [ 'lang' ],
     expect: { '': {} }
 });
 
 var callRestart = rpc.declare({
     object: 'luci.svtool_tokenblock',
     method: 'restart',
+    params: [ 'lang' ],
     expect: { '': {} }
 });
+
+var weekdayNames = {
+    Mon: _('Mon'), Tue: _('Tue'), Wed: _('Wed'), Thu: _('Thu'),
+    Fri: _('Fri'), Sat: _('Sat'), Sun: _('Sun')
+};
+
+function uiLanguage() {
+    return document.documentElement?.lang || L.env?.lang || 'en';
+}
+
+function localizeNginxOutput(text) {
+    var zh = uiLanguage().toLowerCase().replace('_', '-');
+    if (zh !== 'zh' && zh !== 'zh-cn' && zh !== 'zh-hans' && zh !== 'zh-sg')
+        return text;
+    return String(text || '').replace(/^nginx: the configuration file .* syntax is ok$/gm,
+        'nginx: 配置文件语法检查通过。').replace(/^nginx: configuration file .* test is successful$/gm,
+        'nginx: 完整配置检查通过。').replace(/^(\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2} \[notice\].*signal process started)$/gm,
+        '$1\nnginx: 已向运行中的进程发送重新加载信号。');
+}
 
 function appendOutput(text) {
     var outputText = document.getElementById('svtool-tb-output');
@@ -93,10 +114,10 @@ return view.extend({
         ui.showModal(_('Applying'), [
             E('p', { 'class': 'spinning' }, _('Running svtool-tokenblock-gen and reloading nginx...'))
         ]);
-        return callApply().then(function(res) {
+        return callApply(uiLanguage()).then(function(res) {
             ui.hideModal();
             var code = Number(res.code) || 0;
-            var msg = _('Exit code: %d\n%s').format(code, res.stdout || '');
+            var msg = _('Exit code: %d\n%s').format(code, localizeNginxOutput(res.stdout));
             appendOutput(msg);
             if (code === 0) {
                 return refreshGeneratedStatus().then(function() {
@@ -118,10 +139,10 @@ return view.extend({
         ui.showModal(_('Restarting'), [
             E('p', { 'class': 'spinning' }, _('Restarting svtool-tokenblock service...'))
         ]);
-        return callRestart().then(function(res) {
+        return callRestart(uiLanguage()).then(function(res) {
             ui.hideModal();
             var code = Number(res.code) || 0;
-            var msg = _('Exit code: %d\n%s').format(code, res.stdout || '');
+            var msg = _('Exit code: %d\n%s').format(code, localizeNginxOutput(res.stdout));
             appendOutput(msg);
             return refreshGeneratedStatus().then(function() {
                 ui.addNotification(null,
@@ -176,6 +197,18 @@ return view.extend({
             var name = uci.get('svtool_tokenblock', section_id, 'name');
             return name ? _('Edit rule: ') + name : _('Add rule');
         };
+        var ruleSection = s;
+        s.cloneOptions = function(srcSection, destSection) {
+            /* GridSection normally filters this table-only field out of the modal. */
+            var daysOption = srcSection.children.find(function(option) {
+                return option.option === 'days';
+            });
+            if (daysOption && srcSection === this)
+                daysOption.modalonly = null;
+            form.TableSection.prototype.cloneOptions.call(this, srcSection, destSection);
+            if (daysOption && srcSection === this)
+                daysOption.modalonly = false;
+        };
 
         o = s.option(form.Value, 'name', _('Name'));
         o.rmempty = false;
@@ -196,6 +229,10 @@ return view.extend({
         o.value('Sun', _('Sun'));
         o.rmempty = false;
         o.modalonly = false;
+        o.textvalue = function(section_id) {
+            var days = L.toArray(uci.get('svtool_tokenblock', section_id, 'days'));
+            return days.map(function(day) { return weekdayNames[day] || day; }).join('、');
+        };
 
         o = s.option(form.Value, 'start_time', _('Start (inclusive)'));
         o.datatype = 'time';

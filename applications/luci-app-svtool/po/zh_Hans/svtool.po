@@ -243,3 +243,12 @@ msgstr "查看已保存的 UCI 配置（只读）"
 
 msgid "Unable to read the saved UCI configuration."
 msgstr "无法读取已保存的 UCI 配置。"
+
+msgid "Exit code: %d\n%s"
+msgstr "退出码：%d\n%s"
+
+msgid "%s bytes"
+msgstr "%s 字节"
+
+msgid "Enable"
+msgstr "启用"
