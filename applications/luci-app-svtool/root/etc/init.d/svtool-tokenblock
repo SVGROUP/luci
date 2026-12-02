@@ -1,12 +1,12 @@
 #!/bin/sh /etc/rc.common
-# Generate native Nginx time maps immediately, then refresh weekday masks daily.
+# Generate all seven day maps, then refresh only the weekday selector daily.
 
 START=99
 STOP=10
 
 CRON_FILE=/etc/crontabs/root
 CRON_MARK='# svtool-tokenblock'
-CRON_LINE="5 0 * * * /usr/bin/svtool-tokenblock-gen $CRON_MARK"
+CRON_LINE="5 0 * * * /usr/bin/svtool-tokenblock-gen --day-switch $CRON_MARK"
 
 start() {
     chmod +x /usr/bin/svtool-tokenblock-gen 2>/dev/null

@@ -8,6 +8,8 @@
 
 var generatedPath = '/etc/nginx/conf.d/_tokenblock.conf';
 var uciPath = '/etc/config/svtool_tokenblock';
+var maxRulesPerDay = 32;
+var weekdays = [ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun' ];
 
 var callApply = rpc.declare({
     object: 'luci.svtool_tokenblock',
@@ -47,6 +49,21 @@ function appendOutput(text) {
     if (!outputText) return;
     outputText.value += text + '\n';
     outputText.scrollTop = outputText.scrollHeight;
+}
+
+function swapReversedTimes(section, section_id) {
+    var startWidget = section.getUIElement(section_id, 'start_time');
+    var endWidget = section.getUIElement(section_id, 'end_time');
+    if (!startWidget || !endWidget)
+        return;
+
+    var start = startWidget.getValue();
+    var end = endWidget.getValue();
+    var timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    if (timePattern.test(start) && timePattern.test(end) && start > end) {
+        startWidget.setValue(end);
+        endWidget.setValue(start);
+    }
 }
 
 function setSaveStatus(text, isError) {
@@ -162,8 +179,8 @@ return view.extend({
         var m = new form.Map('svtool_tokenblock',
             _('Nginx Token Block'),
             _('Block or allow requests whose <code>accessToken</code> query parameter matches a pattern, ' +
-              'based on weekday and time-of-day. Rules are evaluated top-down; the first matching rule wins. ' +
-              'When no rule matches, the default action applies.'));
+              'based on weekday and time-of-day. Each weekday has its own ordered rules; the first matching rule wins. ' +
+              'When no rule matches, the request is allowed.'));
 
         /* ---- global settings ---- */
         var s = m.section(form.NamedSection, 'global', 'svtool_tokenblock', _('Global Settings'));
@@ -180,76 +197,71 @@ return view.extend({
         o.default = 'WM2012';
         o.rmempty = false;
 
-        o = s.option(form.ListValue, 'default_action', _('Default action'),
-            _('Applied when no enabled rule matches the current time.'));
-        o.value('allow', _('Allow'));
-        o.value('deny',  _('Deny (return 404)'));
-        o.default = 'allow';
-        o.rmempty = false;
+        /* Each section is a view over the same ordered UCI rule type. */
+        weekdays.forEach(function(day) {
+            s = m.section(form.GridSection, 'rule', weekdayNames[day],
+                _('Rules for %s. Add multiple intervals below; they are evaluated from top to bottom.').format(weekdayNames[day]));
+            s.addremove = true;
+            s.anonymous = true;
+            s.sortable = true;
+            s.nodescriptions = true;
+            s.filter = function(section_id) {
+                return L.toArray(uci.get('svtool_tokenblock', section_id, 'days')).indexOf(day) !== -1;
+            };
+            s.handleAdd = function(ev, name) {
+                if (this.cfgsections().length >= maxRulesPerDay) {
+                    ui.addNotification(null, E('p', _('Each weekday supports at most %d rules.').format(maxRulesPerDay)), 'error');
+                    return Promise.resolve();
+                }
 
-        /* ---- rules ---- */
-        s = m.section(form.GridSection, 'rule', _('Rules'));
-        s.addremove = true;
-        s.anonymous = true;
-        s.sortable = true;
-        s.nodescriptions = true;
-        s.modaltitle = function(section_id) {
-            var name = uci.get('svtool_tokenblock', section_id, 'name');
-            return name ? _('Edit rule: ') + name : _('Add rule');
-        };
-        var ruleSection = s;
-        s.cloneOptions = function(srcSection, destSection) {
-            /* GridSection normally filters this table-only field out of the modal. */
-            var daysOption = srcSection.children.find(function(option) {
-                return option.option === 'days';
-            });
-            if (daysOption && srcSection === this)
-                daysOption.modalonly = null;
-            form.TableSection.prototype.cloneOptions.call(this, srcSection, destSection);
-            if (daysOption && srcSection === this)
-                daysOption.modalonly = false;
-        };
+                var configName = this.uciconfig || this.map.config;
+                var section_id = this.map.data.add(configName, this.sectiontype, name);
+                this.map.data.set(configName, section_id, 'days', [ day ]);
+                var mapNode = this.getPreviousModalMap();
+                var prevMap = mapNode ? dom.findClassInstance(mapNode) : this.map;
+                prevMap.addedSection = section_id;
+                return this.renderMoreOptionsModal(section_id);
+            };
+            s.modaltitle = function(section_id) {
+                var name = uci.get('svtool_tokenblock', section_id, 'name');
+                return name ? '%s — %s'.format(weekdayNames[day], _('Edit rule: ') + name)
+                    : '%s — %s'.format(weekdayNames[day], _('Add rule'));
+            };
 
-        o = s.option(form.Value, 'name', _('Name'));
-        o.rmempty = false;
-        o.placeholder = 'weekday-evening-deny';
+            o = s.option(form.Value, 'name', _('Name'));
+            o.rmempty = false;
+            o.placeholder = 'evening-deny';
 
-        o = s.option(form.Flag, 'enabled', _('Enabled'));
-        o.default = '1';
-        o.rmempty = false;
-        o.editable = true;
+            o = s.option(form.Flag, 'enabled', _('Enabled'));
+            o.default = '1';
+            o.rmempty = false;
+            o.editable = true;
 
-        o = s.option(form.MultiValue, 'days', _('Days of week'));
-        o.value('Mon', _('Mon'));
-        o.value('Tue', _('Tue'));
-        o.value('Wed', _('Wed'));
-        o.value('Thu', _('Thu'));
-        o.value('Fri', _('Fri'));
-        o.value('Sat', _('Sat'));
-        o.value('Sun', _('Sun'));
-        o.rmempty = false;
-        o.modalonly = false;
-        o.textvalue = function(section_id) {
-            var days = L.toArray(uci.get('svtool_tokenblock', section_id, 'days'));
-            return days.map(function(day) { return weekdayNames[day] || day; }).join('、');
-        };
+            o = s.option(form.Value, 'start_time', _('Start (inclusive)'),
+                _('If start is later than end, the two times are swapped within the same weekday. Equal start and end means an empty interval.'));
+            o.datatype = 'time';
+            o.placeholder = '18:30';
+            o.rmempty = false;
+            o.onchange = function(ev, section_id) {
+                swapReversedTimes(this.section, section_id);
+            };
 
-        o = s.option(form.Value, 'start_time', _('Start (inclusive)'));
-        o.datatype = 'time';
-        o.placeholder = '18:30';
-        o.rmempty = false;
+            o = s.option(form.Value, 'end_time', _('End (exclusive)'),
+                _('No overnight intervals are used. For example, 22:00–02:00 becomes 02:00–22:00 on this weekday only.'));
+            o.datatype = 'time';
+            o.placeholder = '20:30';
+            o.rmempty = false;
+            o.onchange = function(ev, section_id) {
+                swapReversedTimes(this.section, section_id);
+            };
 
-        o = s.option(form.Value, 'end_time', _('End (exclusive)'));
-        o.datatype = 'time';
-        o.placeholder = '20:30';
-        o.rmempty = false;
-
-        o = s.option(form.ListValue, 'action', _('Action'));
-        o.value('allow', _('Allow'));
-        o.value('deny',  _('Deny'));
-        o.default = 'deny';
-        o.rmempty = false;
-        o.editable = true;
+            o = s.option(form.ListValue, 'action', _('Action'));
+            o.value('allow', _('Allow'));
+            o.value('deny',  _('Deny'));
+            o.default = 'deny';
+            o.rmempty = false;
+            o.editable = true;
+        });
 
         /* ---- status / apply panel ---- */
         var statusSection = m.section(form.TypedSection, '_status', _('Runtime'));
@@ -315,11 +327,12 @@ return view.extend({
                 E('pre', { 'style': 'background:#f5f5f5;padding:8px;overflow:auto;' }, [
                     '# inside http {}, only when conf.d/*.conf is not already included:\n',
                     'include /etc/nginx/conf.d/_tokenblock.conf;\n',
+                    'include /etc/nginx/conf.d/_tokenblock-day.conf;\n',
                     '\n',
                     '# inside each protected location {}, before any rewrite:\n',
                     'if ($svtool_block) { return 404; }  # Or return 403/410, as required by this host.\n'
                 ]),
-                E('p', {}, _('Token matching, time maps and the final block flag are all generated from LuCI. Do not duplicate their map blocks in nginx.conf. Nginx evaluates the generated time maps on each request. The file is regenerated when settings are applied and at 00:05 daily for the new weekday; there is no minute-by-minute task.'))
+                E('p', {}, _('Token matching, all seven weekday maps and the final block flag are generated from LuCI. Do not duplicate their map blocks in nginx.conf. The existing conf.d/*.conf include loads both generated files exactly once. Nginx evaluates the time maps on each request. Applying settings writes the full week; the separate weekday selector is updated at 00:05 daily, with no minute-by-minute task.'))
             ]);
         };
 

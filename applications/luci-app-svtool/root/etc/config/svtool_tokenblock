@@ -1,7 +1,6 @@
 config svtool_tokenblock 'global'
 	option enabled '1'
 	option token_pattern 'WM2012'
-	option default_action 'allow'
 
 # 工作日 18:30-20:30 拦截
 config rule
