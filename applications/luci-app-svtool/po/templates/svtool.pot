@@ -60,3 +60,9 @@ msgstr ""
 
 msgid "Choose a resolve IP type."
 msgstr ""
+
+msgid "Each row is one DDNS record. Save & Apply regenerates the runtime script and cron settings."
+msgstr ""
+
+msgid "Domain Record"
+msgstr ""

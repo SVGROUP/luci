@@ -55,12 +55,23 @@ return view.extend({
         o.rmempty = false;
         o.datatype = "range(0,59)";
 
-        // 域名配置部分
-        s = m.section(form.TypedSection, 'domain', _('Domain Configurations'));
-        s.anonymous = false;
+        // 域名配置部分：每行对应一个独立的 domain UCI section。
+        s = m.section(form.GridSection, 'domain', _('Domain Configurations'),
+            _('Each row is one DDNS record. Save & Apply regenerates the runtime script and cron settings.'));
+        s.anonymous = true;
         s.addremove = true;
-        s.template = 'cbi/tblsection';
+        s.sortable = false;
+        s.nodescriptions = true;
         s.rmempty = false;
+        s.modaltitle = function(section_id) {
+            var subdomain = uci.get('aliddns', section_id, 'Subdomain');
+            var domain = uci.get('aliddns', section_id, 'Domain');
+
+            if (subdomain && domain)
+                return '%s.%s'.format(subdomain, domain);
+
+            return _('Domain Record');
+        };
 
         o = s.option(form.Value, "Subdomain", _("Subdomain"),
             _("Choose a resolve subdomain."));
@@ -72,7 +83,6 @@ return view.extend({
         o.value("2804_6", _("2804_6"));
         o.default = "404";
         o.rmempty = false;
-        o.modalonly = true;
 
         o = s.option(form.Value, "Domain", _("Domain"),
             _("Choose a resolve domain."));
@@ -80,7 +90,6 @@ return view.extend({
         o.value("efdata.fun", _("efdata"));
         o.default = "svsoft.fun";
         o.rmempty = false;
-        o.modalonly = true;
 
         o = s.option(form.ListValue, "Iptype", _("IP Type"),
             _("IP type."));
@@ -88,7 +97,6 @@ return view.extend({
         o.value("AAAA", _("IPv6"));
         o.default = "A";
         o.rmempty = false;
-        o.modalonly = true;
 
         return m.render();
     }

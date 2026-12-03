@@ -252,3 +252,9 @@ msgstr "%s 字节"
 
 msgid "Enable"
 msgstr "启用"
+
+msgid "Each row is one DDNS record. Save & Apply regenerates the runtime script and cron settings."
+msgstr "每行对应一条 DDNS 记录。保存并应用后会重新生成运行脚本和定时任务设置。"
+
+msgid "Domain Record"
+msgstr "域名记录"
